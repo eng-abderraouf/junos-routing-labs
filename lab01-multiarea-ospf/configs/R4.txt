@@ -1,0 +1,100 @@
+!
+! Last configuration change at 17:26:32 UTC Sat Dec 26 2026
+!
+version 15.2
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname R4
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+no aaa new-model
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+multilink bundle-name authenticated
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface Loopback0
+ ip address 10.255.0.4 255.255.255.255
+ ip ospf 1 area 20
+!
+interface FastEthernet0/0
+ ip address 172.16.20.1 255.255.255.252
+ duplex full
+!
+interface FastEthernet1/0
+ ip address 10.20.0.1 255.255.255.254
+ ip ospf network point-to-point
+ ip ospf 1 area 20
+ ip ospf cost 10
+ duplex full
+!
+router ospf 1
+ router-id 10.255.0.4
+ redistribute connected subnets route-map REDIST-CE20
+ redistribute static subnets route-map REDIST-CE20
+ passive-interface Loopback0
+!
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip route 172.16.21.0 255.255.255.0 172.16.20.2
+ip route 172.16.22.0 255.255.255.0 172.16.20.2
+ip route 172.16.23.0 255.255.255.0 172.16.20.2
+!
+!
+ip prefix-list CE20-PREFIXES seq 10 permit 172.16.20.0/30
+ip prefix-list CE20-PREFIXES seq 20 permit 172.16.21.0/24
+ip prefix-list CE20-PREFIXES seq 30 permit 172.16.22.0/24
+ip prefix-list CE20-PREFIXES seq 40 permit 172.16.23.0/24
+!
+route-map REDIST-CE20 permit 10
+ match ip address prefix-list CE20-PREFIXES
+!
+!
+!
+control-plane
+!
+!
+line con 0
+ stopbits 1
+line aux 0
+ stopbits 1
+line vty 0 4
+ login
+!
+!
+end

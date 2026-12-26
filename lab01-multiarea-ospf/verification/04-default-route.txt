@@ -1,0 +1,51 @@
+# Conditional default route (captured 2026-12-25 and 2026-12-26)
+# Normal state on R1: see r1-default-route-extensive.png (exactly one contributor: 198.51.100.0/24, static).
+# Other routers learn the default from R1 as an OSPF external route:
+
+root@R2> show route 0.0.0.0/0 exact
+
+inet.0: 23 destinations, 23 routes (23 active, 0 holddown, 0 hidden)
++ = Active Route, - = Last Active, * = Both
+
+0.0.0.0/0          *[OSPF/150] 00:25:27, metric 0, tag 0
+                    >  to 10.0.0.8 via ge-0/0/1.0
+                       to 10.0.0.1 via ge-0/0/2.0
+
+R5#show ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "ospf 1", distance 110, metric 0, candidate default path, type extern 2, forward metric 10
+  Last update from 10.30.0.0 on FastEthernet0/0, 00:34:40 ago
+  Routing Descriptor Blocks:
+  * 10.30.0.0, from 10.255.0.1, 00:34:40 ago, via FastEthernet0/0
+      Route metric is 0, traffic share count is 1
+
+# Test: R1's link to the ISP (ge-0/0/0) disabled.
+# R1 has no active 0/0, its Type 5 for 0.0.0.0 is at MaxAge (3600, being flushed), and R5 loses the default.
+
+[edit]
+root@R1# run show route 0.0.0.0/0 exact
+
+inet.0: 25 destinations, 25 routes (24 active, 0 holddown, 1 hidden)
+
+[edit]
+root@R1# run show ospf database external
+    OSPF AS SCOPE link state database
+ Type       ID               Adv Rtr           Seq      Age  Opt  Cksum  Len
+Extern  *0.0.0.0          10.255.0.1       0x80000002  3600  0x22 0x9e08  36
+Extern   172.16.20.0      10.255.0.4       0x80000002  1507  0x20 0xfec4  36
+Extern   172.16.21.0      10.255.0.4       0x80000002  1507  0x20 0x6b9   36
+Extern   172.16.22.0      10.255.0.4       0x80000002  1507  0x20 0xfac3  36
+Extern   172.16.23.0      10.255.0.4       0x80000002  1507  0x20 0xefcd  36
+
+R5#sh ip route 0.0.0.0
+% Network not in table
+
+# ge-0/0/0 enabled again: R5 has the default back.
+
+R5#sh ip route 0.0.0.0
+Routing entry for 0.0.0.0/0, supernet
+  Known via "ospf 1", distance 110, metric 0, candidate default path, type extern 2, forward metric 10
+  Last update from 10.30.0.0 on FastEthernet0/0, 00:00:02 ago
+  Routing Descriptor Blocks:
+  * 10.30.0.0, from 10.255.0.1, 00:00:02 ago, via FastEthernet0/0
+      Route metric is 0, traffic share count is 1
