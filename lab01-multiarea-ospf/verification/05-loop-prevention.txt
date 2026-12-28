@@ -1,0 +1,47 @@
+# Loop prevention with the 10.0.0.0/8 aggregate on R1 (captured 2026-12-26)
+# 10.99.0.1 is an unused address. The ISP routes all of 10.0.0.0/8 back to R1.
+
+# Without the aggregate (deactivated on R1): the packet bounces between R1 (203.0.113.1) and the ISP (203.0.113.2).
+
+R5#traceroute 10.99.0.1 source Loopback0
+Type escape sequence to abort.
+Tracing the route to 10.99.0.1
+VRF info: (vrf in name/id, vrf out name/id)
+  1 10.30.0.0 72 msec 588 msec 64 msec
+  2 203.0.113.2 40 msec 16 msec 24 msec
+  3 203.0.113.1 20 msec 308 msec 668 msec
+  4 203.0.113.2 32 msec 20 msec 20 msec
+  5 203.0.113.1 16 msec 248 msec 2020 msec
+  6 203.0.113.2 40 msec 100 msec 40 msec
+  7 203.0.113.1 432 msec 424 msec 36 msec
+  8 203.0.113.2 48 msec 36 msec 40 msec
+  9 203.0.113.1 100 msec 48 msec 52 msec
+ 10 203.0.113.2 64 msec 56 msec 52 msec
+ 11 203.0.113.1 52 msec 52 msec 72 msec
+ 12 203.0.113.2 64 msec 68 msec 60 msec
+ 13 203.0.113.1 104 msec 72 msec 272 msec
+ 14 203.0.113.2 268 msec 68 msec 72 msec
+ 15 203.0.113.1 88 msec 1088 msec 132 msec
+ 16 203.0.113.2 104 msec 104 msec 116 msec
+ 17 203.0.113.1 116 msec 868 msec 1476 msec
+ 18 203.0.113.2 692 msec 104 msec 96 msec
+ 19 203.0.113.1 112 msec 168 msec 104 msec
+ 20 203.0.113.2 120 msec 112 msec 120 msec
+ 21 203.0.113.1 160 msec 276 msec 132 msec
+ 22 203.0.113.2 128 msec 116 msec 136 msec
+ 23 203.0.113.1 196 msec 236 msec 280 msec
+ 24 203.0.113.2 212 msec 140 msec 132 msec
+ 25 203.0.113.1 208 msec 216 msec 152 msec
+ 26 203.0.113.2 140 msec 152 msec 144 msec
+ 27 203.0.113.1 868 msec 160 msec 148 msec
+ 28 203.0.113.2 148 msec 164 msec 140 msec
+ 29 203.0.113.1 684 msec 156 msec 188 msec
+ 30 203.0.113.2 168 msec 156 msec 200 msec
+
+# With the aggregate (reject next hop): R1 answers network unreachable (!N) at the first hop.
+
+R5#traceroute 10.99.0.1 source Loopback0
+Type escape sequence to abort.
+Tracing the route to 10.99.0.1
+VRF info: (vrf in name/id, vrf out name/id)
+  1 10.30.0.0 !N  !N  !N
